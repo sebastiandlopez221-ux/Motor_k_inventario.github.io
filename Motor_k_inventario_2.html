@@ -1,0 +1,2688 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+>
+
+<meta
+    name="theme-color"
+    content="#00529b"
+>
+
+<title>
+    Motor K - Inventario de Repuestos
+</title>
+
+
+<!-- =========================================
+     TESSERACT OCR
+========================================= -->
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+
+<!-- =========================================
+     SHEETJS - GENERAR EXCEL REAL
+========================================= -->
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+
+<style>
+
+/* =========================================
+   GENERAL
+========================================= */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    width: 100%;
+    min-height: 100%;
+}
+
+body {
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background-color: #f3f5f7;
+
+    color: #222;
+
+    min-height: 100vh;
+
+    padding-bottom:
+        env(safe-area-inset-bottom);
+
+}
+
+
+/* =========================================
+   HEADER
+========================================= */
+
+header {
+
+    background-color:
+        #00529b;
+
+    color: white;
+
+    padding:
+        20px;
+
+    padding-top:
+        calc(
+            20px +
+            env(safe-area-inset-top)
+        );
+
+    text-align: center;
+
+}
+
+.logo {
+
+    font-size:
+        30px;
+
+    font-weight:
+        bold;
+
+    letter-spacing:
+        2px;
+
+}
+
+header h1 {
+
+    margin-top:
+        10px;
+
+    font-size:
+        22px;
+
+}
+
+header p {
+
+    margin-top:
+        5px;
+
+    font-size:
+        14px;
+
+}
+
+
+/* =========================================
+   CONTENEDOR
+========================================= */
+
+.container {
+
+    width:
+        94%;
+
+    max-width:
+        800px;
+
+    margin:
+        20px auto;
+
+}
+
+
+/* =========================================
+   TARJETAS
+========================================= */
+
+.card {
+
+    background-color:
+        white;
+
+    border-radius:
+        15px;
+
+    padding:
+        20px;
+
+    margin-bottom:
+        20px;
+
+    box-shadow:
+        0 3px 10px
+        rgba(0,0,0,0.08);
+
+}
+
+.card h2 {
+
+    color:
+        #00529b;
+
+    margin-bottom:
+        20px;
+
+    font-size:
+        20px;
+
+}
+
+
+/* =========================================
+   CAMPOS
+========================================= */
+
+label {
+
+    display:
+        block;
+
+    margin-top:
+        15px;
+
+    margin-bottom:
+        6px;
+
+    font-weight:
+        bold;
+
+}
+
+input,
+select {
+
+    width:
+        100%;
+
+    padding:
+        13px;
+
+    border:
+        1px solid #ccc;
+
+    border-radius:
+        8px;
+
+    font-size:
+        16px;
+
+    background:
+        white;
+
+}
+
+
+/* =========================================
+   FOTO
+========================================= */
+
+.selector-container {
+
+    position:
+        relative;
+
+    width:
+        100%;
+
+    margin-top:
+        15px;
+
+    display:
+        none;
+
+    touch-action:
+        none;
+
+    user-select:
+        none;
+
+    -webkit-user-select:
+        none;
+
+    background:
+        #111;
+
+    border-radius:
+        10px;
+
+    overflow:
+        hidden;
+
+}
+
+#preview {
+
+    width:
+        100%;
+
+    height:
+        auto;
+
+    max-height:
+        500px;
+
+    display:
+        block;
+
+    object-fit:
+        contain;
+
+}
+
+#canvasSeleccion {
+
+    position:
+        absolute;
+
+    top:
+        0;
+
+    left:
+        0;
+
+    width:
+        100%;
+
+    height:
+        100%;
+
+    touch-action:
+        none;
+
+}
+
+
+/* =========================================
+   INSTRUCCIONES
+========================================= */
+
+.instrucciones {
+
+    display:
+        none;
+
+    margin-top:
+        12px;
+
+    padding:
+        12px;
+
+    background:
+        #fff4d6;
+
+    color:
+        #555;
+
+    border-radius:
+        8px;
+
+    font-size:
+        14px;
+
+}
+
+
+/* =========================================
+   OCR
+========================================= */
+
+.ocr-status {
+
+    display:
+        none;
+
+    margin-top:
+        12px;
+
+    padding:
+        12px;
+
+    border-radius:
+        8px;
+
+    text-align:
+        center;
+
+    font-weight:
+        bold;
+
+}
+
+.ocr-procesando {
+
+    display:
+        block;
+
+    background:
+        #eaf4ff;
+
+    color:
+        #00529b;
+
+}
+
+.ocr-exito {
+
+    display:
+        block;
+
+    background:
+        #e8f7ee;
+
+    color:
+        #168c45;
+
+}
+
+.ocr-error {
+
+    display:
+        block;
+
+    background:
+        #fdeaea;
+
+    color:
+        #c0392b;
+
+}
+
+
+/* =========================================
+   BOTONES
+========================================= */
+
+button {
+
+    width:
+        100%;
+
+    padding:
+        14px;
+
+    margin-top:
+        20px;
+
+    border:
+        none;
+
+    border-radius:
+        8px;
+
+    font-size:
+        16px;
+
+    font-weight:
+        bold;
+
+    cursor:
+        pointer;
+
+    -webkit-tap-highlight-color:
+        transparent;
+
+}
+
+button:active {
+
+    transform:
+        scale(0.98);
+
+}
+
+.btn-referencia {
+
+    background:
+        #f39c12;
+
+    color:
+        white;
+
+    display:
+        none;
+
+}
+
+.btn-reintentar {
+
+    background:
+        #555;
+
+    color:
+        white;
+
+    display:
+        none;
+
+}
+
+.btn-guardar {
+
+    background:
+        #00529b;
+
+    color:
+        white;
+
+}
+
+.btn-excel {
+
+    background:
+        #168c45;
+
+    color:
+        white;
+
+}
+
+.btn-excel:disabled {
+
+    background:
+        #9abda9;
+
+    cursor:
+        not-allowed;
+
+}
+
+
+/* =========================================
+   UBICACIÓN
+========================================= */
+
+.ubicacion-container {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        1fr 1fr 1fr;
+
+    gap:
+        10px;
+
+}
+
+.ubicacion-final {
+
+    margin-top:
+        15px;
+
+    padding:
+        12px;
+
+    background:
+        #eaf4ff;
+
+    border-radius:
+        8px;
+
+    text-align:
+        center;
+
+    color:
+        #00529b;
+
+    font-weight:
+        bold;
+
+    font-size:
+        18px;
+
+}
+
+
+/* =========================================
+   CONTADOR
+========================================= */
+
+.contador {
+
+    margin-top:
+        10px;
+
+    padding:
+        10px;
+
+    text-align:
+        center;
+
+    background:
+        #f3f5f7;
+
+    border-radius:
+        8px;
+
+    color:
+        #555;
+
+    font-weight:
+        bold;
+
+}
+
+
+/* =========================================
+   TABLA
+========================================= */
+
+.tabla-container {
+
+    overflow-x:
+        auto;
+
+    -webkit-overflow-scrolling:
+        touch;
+
+}
+
+table {
+
+    width:
+        100%;
+
+    border-collapse:
+        collapse;
+
+    margin-top:
+        10px;
+
+    min-width:
+        600px;
+
+}
+
+th,
+td {
+
+    padding:
+        10px;
+
+    border-bottom:
+        1px solid #ddd;
+
+    text-align:
+        left;
+
+}
+
+th {
+
+    background:
+        #00529b;
+
+    color:
+        white;
+
+}
+
+
+/* =========================================
+   MENSAJE EXCEL
+========================================= */
+
+.excel-info {
+
+    margin-top:
+        10px;
+
+    font-size:
+        13px;
+
+    color:
+        #666;
+
+    text-align:
+        center;
+
+}
+
+
+/* =========================================
+   CELULAR
+========================================= */
+
+@media (max-width: 600px) {
+
+    .container {
+
+        width:
+            94%;
+
+        margin-top:
+            15px;
+
+    }
+
+    .card {
+
+        padding:
+            16px;
+
+    }
+
+    .ubicacion-container {
+
+        grid-template-columns:
+            1fr;
+
+    }
+
+    header h1 {
+
+        font-size:
+            20px;
+
+    }
+
+    .logo {
+
+        font-size:
+            26px;
+
+    }
+
+    #preview {
+
+        max-height:
+            450px;
+
+    }
+
+    button {
+
+        min-height:
+            50px;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================
+     ENCABEZADO
+========================================= -->
+
+<header>
+
+    <div class="logo">
+        MOTOR K
+    </div>
+
+    <h1>
+        Inventario de Repuestos
+    </h1>
+
+    <p>
+        Sistema de apoyo para el inventario físico
+    </p>
+
+</header>
+
+
+<div class="container">
+
+
+<!-- =========================================
+     REGISTRAR REPUESTO
+========================================= -->
+
+<div class="card">
+
+    <h2>
+        Registrar Repuesto
+    </h2>
+
+
+    <!-- FOTO -->
+
+    <label>
+        Fotografía del repuesto
+    </label>
+
+    <input
+        type="file"
+        id="foto"
+        accept="image/*"
+        capture="environment"
+    >
+
+
+    <!-- INSTRUCCIONES -->
+
+    <div
+        id="instrucciones"
+        class="instrucciones"
+    >
+
+        👆 <strong>Selecciona la referencia.</strong>
+
+        <br><br>
+
+        Arrastra el dedo sobre el código
+        que aparece en la fotografía.
+
+    </div>
+
+
+    <!-- FOTO -->
+
+    <div
+        id="selectorContainer"
+        class="selector-container"
+    >
+
+        <img
+            id="preview"
+            alt="Fotografía del repuesto"
+        >
+
+        <canvas
+            id="canvasSeleccion"
+        ></canvas>
+
+    </div>
+
+
+    <!-- SELECCIONAR -->
+
+    <button
+        id="btnSeleccionar"
+        class="btn-referencia"
+        type="button"
+    >
+
+        🔎 Seleccionar referencia
+
+    </button>
+
+
+    <!-- REINTENTAR -->
+
+    <button
+        id="btnReintentar"
+        class="btn-reintentar"
+        type="button"
+    >
+
+        🔄 Seleccionar otra vez
+
+    </button>
+
+
+    <!-- ESTADO -->
+
+    <div
+        id="ocrStatus"
+        class="ocr-status"
+    ></div>
+
+
+    <!-- REFERENCIA -->
+
+    <label>
+        Referencia del repuesto
+    </label>
+
+    <input
+        type="text"
+        id="referencia"
+        placeholder="Ejemplo: 28113-2B000"
+        autocomplete="off"
+    >
+
+
+    <!-- CANTIDAD -->
+
+    <label>
+        Cantidad encontrada
+    </label>
+
+    <input
+        type="number"
+        id="cantidad"
+        min="0"
+        inputmode="numeric"
+        placeholder="Ejemplo: 8"
+    >
+
+
+    <!-- UBICACIÓN -->
+
+    <label>
+        Ubicación
+    </label>
+
+    <div class="ubicacion-container">
+
+        <select id="zona">
+
+            <option value="A">
+                Zona A
+            </option>
+
+            <option value="B">
+                Zona B
+            </option>
+
+            <option value="C">
+                Zona C
+            </option>
+
+        </select>
+
+
+        <select id="estanteria">
+
+            <option value="1">
+                Estantería 1
+            </option>
+
+            <option value="2">
+                Estantería 2
+            </option>
+
+            <option value="3">
+                Estantería 3
+            </option>
+
+            <option value="4">
+                Estantería 4
+            </option>
+
+            <option value="5">
+                Estantería 5
+            </option>
+
+        </select>
+
+
+        <select id="nivel">
+
+            <option value="1">
+                Nivel 1
+            </option>
+
+            <option value="2">
+                Nivel 2
+            </option>
+
+            <option value="3">
+                Nivel 3
+            </option>
+
+            <option value="4">
+                Nivel 4
+            </option>
+
+            <option value="5">
+                Nivel 5
+            </option>
+
+        </select>
+
+    </div>
+
+
+    <!-- UBICACIÓN FINAL -->
+
+    <div
+        id="ubicacionFinal"
+        class="ubicacion-final"
+    >
+
+        A1-1
+
+    </div>
+
+
+    <!-- GUARDAR -->
+
+    <button
+        id="btnGuardar"
+        class="btn-guardar"
+        type="button"
+    >
+
+        + Registrar Repuesto
+
+    </button>
+
+</div>
+
+
+<!-- =========================================
+     REGISTROS
+========================================= -->
+
+<div class="card">
+
+    <h2>
+        Registros Realizados
+    </h2>
+
+
+    <div
+        id="contador"
+        class="contador"
+    >
+
+        0 repuestos registrados
+
+    </div>
+
+
+    <div class="tabla-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        #
+                    </th>
+
+                    <th>
+                        Referencia
+                    </th>
+
+                    <th>
+                        Cantidad
+                    </th>
+
+                    <th>
+                        Zona
+                    </th>
+
+                    <th>
+                        Estantería
+                    </th>
+
+                    <th>
+                        Nivel
+                    </th>
+
+                    <th>
+                        Ubicación
+                    </th>
+
+                    <th>
+                        Fecha
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody
+                id="tablaRegistros"
+            ></tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- EXPORTAR -->
+
+    <button
+        id="btnExcel"
+        class="btn-excel"
+        type="button"
+    >
+
+        📊 Generar Excel
+
+    </button>
+
+
+    <div class="excel-info">
+
+        El archivo se generará en formato
+        <strong>.xlsx</strong> compatible con Excel.
+
+    </div>
+
+</div>
+
+
+</div>
+
+
+<script>
+
+/* =========================================
+   VARIABLES
+========================================= */
+
+let registros = [];
+
+let imagenOriginal = null;
+
+let seleccionando = false;
+
+let inicioX = 0;
+let inicioY = 0;
+
+let finalX = 0;
+let finalY = 0;
+
+
+/* =========================================
+   ELEMENTOS
+========================================= */
+
+const foto =
+    document.getElementById(
+        "foto"
+    );
+
+const preview =
+    document.getElementById(
+        "preview"
+    );
+
+const selectorContainer =
+    document.getElementById(
+        "selectorContainer"
+    );
+
+const canvas =
+    document.getElementById(
+        "canvasSeleccion"
+    );
+
+const ctx =
+    canvas.getContext(
+        "2d"
+    );
+
+const btnSeleccionar =
+    document.getElementById(
+        "btnSeleccionar"
+    );
+
+const btnReintentar =
+    document.getElementById(
+        "btnReintentar"
+    );
+
+const instrucciones =
+    document.getElementById(
+        "instrucciones"
+    );
+
+const ocrStatus =
+    document.getElementById(
+        "ocrStatus"
+    );
+
+const referencia =
+    document.getElementById(
+        "referencia"
+    );
+
+const cantidad =
+    document.getElementById(
+        "cantidad"
+    );
+
+const zona =
+    document.getElementById(
+        "zona"
+    );
+
+const estanteria =
+    document.getElementById(
+        "estanteria"
+    );
+
+const nivel =
+    document.getElementById(
+        "nivel"
+    );
+
+const ubicacionFinal =
+    document.getElementById(
+        "ubicacionFinal"
+    );
+
+const tablaRegistros =
+    document.getElementById(
+        "tablaRegistros"
+    );
+
+const contador =
+    document.getElementById(
+        "contador"
+    );
+
+const btnGuardar =
+    document.getElementById(
+        "btnGuardar"
+    );
+
+const btnExcel =
+    document.getElementById(
+        "btnExcel"
+    );
+
+
+/* =========================================
+   UBICACIÓN
+========================================= */
+
+function actualizarUbicacion() {
+
+    ubicacionFinal.textContent =
+        zona.value +
+        estanteria.value +
+        "-" +
+        nivel.value;
+
+}
+
+zona.addEventListener(
+    "change",
+    actualizarUbicacion
+);
+
+estanteria.addEventListener(
+    "change",
+    actualizarUbicacion
+);
+
+nivel.addEventListener(
+    "change",
+    actualizarUbicacion
+);
+
+
+/* =========================================
+   CARGAR FOTO
+========================================= */
+
+foto.addEventListener(
+    "change",
+    function() {
+
+        const archivo =
+            foto.files[0];
+
+        if (!archivo) {
+            return;
+        }
+
+        const lector =
+            new FileReader();
+
+        lector.onload =
+            function(evento) {
+
+                imagenOriginal =
+                    new Image();
+
+                imagenOriginal.onload =
+                    function() {
+
+                        preview.src =
+                            evento.target.result;
+
+                        selectorContainer.style.display =
+                            "block";
+
+                        btnSeleccionar.style.display =
+                            "block";
+
+                        btnReintentar.style.display =
+                            "none";
+
+                        instrucciones.style.display =
+                            "none";
+
+                        ocrStatus.style.display =
+                            "none";
+
+                        prepararCanvas();
+
+                    };
+
+                imagenOriginal.src =
+                    evento.target.result;
+
+            };
+
+        lector.readAsDataURL(
+            archivo
+        );
+
+    }
+);
+
+
+/* =========================================
+   CANVAS
+========================================= */
+
+function prepararCanvas() {
+
+    requestAnimationFrame(
+        function() {
+
+            canvas.width =
+                preview.clientWidth;
+
+            canvas.height =
+                preview.clientHeight;
+
+            limpiarCanvas();
+
+        }
+    );
+
+}
+
+
+function limpiarCanvas() {
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+}
+
+
+/* =========================================
+   POSICIÓN
+========================================= */
+
+function obtenerPosicion(evento) {
+
+    const rect =
+        canvas.getBoundingClientRect();
+
+    let clienteX;
+    let clienteY;
+
+
+    if (
+        evento.touches &&
+        evento.touches.length > 0
+    ) {
+
+        clienteX =
+            evento.touches[0].clientX;
+
+        clienteY =
+            evento.touches[0].clientY;
+
+    }
+    else {
+
+        clienteX =
+            evento.clientX;
+
+        clienteY =
+            evento.clientY;
+
+    }
+
+
+    return {
+
+        x:
+            Math.max(
+                0,
+                Math.min(
+                    clienteX -
+                    rect.left,
+                    canvas.width
+                )
+            ),
+
+        y:
+            Math.max(
+                0,
+                Math.min(
+                    clienteY -
+                    rect.top,
+                    canvas.height
+                )
+            )
+
+    };
+
+}
+
+
+/* =========================================
+   ACTIVAR SELECCIÓN
+========================================= */
+
+function activarSeleccion() {
+
+    seleccionando =
+        false;
+
+    limpiarCanvas();
+
+    instrucciones.style.display =
+        "block";
+
+    btnSeleccionar.style.display =
+        "none";
+
+    btnReintentar.style.display =
+        "none";
+
+    mostrarEstado(
+        "Selecciona la referencia con el dedo.",
+        "procesando"
+    );
+
+}
+
+
+btnSeleccionar.addEventListener(
+    "click",
+    activarSeleccion
+);
+
+btnReintentar.addEventListener(
+    "click",
+    activarSeleccion
+);
+
+
+/* =========================================
+   TOUCH
+========================================= */
+
+canvas.addEventListener(
+    "touchstart",
+    function(evento) {
+
+        if (
+            instrucciones.style.display ===
+            "none"
+        ) {
+            return;
+        }
+
+        evento.preventDefault();
+
+        const posicion =
+            obtenerPosicion(
+                evento
+            );
+
+        inicioX =
+            posicion.x;
+
+        inicioY =
+            posicion.y;
+
+        finalX =
+            posicion.x;
+
+        finalY =
+            posicion.y;
+
+        seleccionando =
+            true;
+
+    },
+    {
+        passive: false
+    }
+);
+
+
+canvas.addEventListener(
+    "touchmove",
+    function(evento) {
+
+        if (!seleccionando)
+            return;
+
+        evento.preventDefault();
+
+        const posicion =
+            obtenerPosicion(
+                evento
+            );
+
+        finalX =
+            posicion.x;
+
+        finalY =
+            posicion.y;
+
+        dibujarSeleccion();
+
+    },
+    {
+        passive: false
+    }
+);
+
+
+canvas.addEventListener(
+    "touchend",
+    function(evento) {
+
+        if (!seleccionando)
+            return;
+
+        evento.preventDefault();
+
+        seleccionando =
+            false;
+
+        dibujarSeleccion();
+
+        procesarOCR();
+
+    },
+    {
+        passive: false
+    }
+);
+
+
+/* =========================================
+   MOUSE
+========================================= */
+
+canvas.addEventListener(
+    "mousedown",
+    function(evento) {
+
+        if (
+            instrucciones.style.display ===
+            "none"
+        ) {
+            return;
+        }
+
+        evento.preventDefault();
+
+        const posicion =
+            obtenerPosicion(
+                evento
+            );
+
+        inicioX =
+            posicion.x;
+
+        inicioY =
+            posicion.y;
+
+        finalX =
+            posicion.x;
+
+        finalY =
+            posicion.y;
+
+        seleccionando =
+            true;
+
+    }
+);
+
+
+canvas.addEventListener(
+    "mousemove",
+    function(evento) {
+
+        if (!seleccionando)
+            return;
+
+        evento.preventDefault();
+
+        const posicion =
+            obtenerPosicion(
+                evento
+            );
+
+        finalX =
+            posicion.x;
+
+        finalY =
+            posicion.y;
+
+        dibujarSeleccion();
+
+    }
+);
+
+
+canvas.addEventListener(
+    "mouseup",
+    function(evento) {
+
+        if (!seleccionando)
+            return;
+
+        evento.preventDefault();
+
+        seleccionando =
+            false;
+
+        const posicion =
+            obtenerPosicion(
+                evento
+            );
+
+        finalX =
+            posicion.x;
+
+        finalY =
+            posicion.y;
+
+        dibujarSeleccion();
+
+        procesarOCR();
+
+    }
+);
+
+
+/* =========================================
+   DIBUJAR SELECCIÓN
+========================================= */
+
+function dibujarSeleccion() {
+
+    limpiarCanvas();
+
+
+    const x =
+        Math.min(
+            inicioX,
+            finalX
+        );
+
+    const y =
+        Math.min(
+            inicioY,
+            finalY
+        );
+
+    const ancho =
+        Math.abs(
+            finalX -
+            inicioX
+        );
+
+    const alto =
+        Math.abs(
+            finalY -
+            inicioY
+        );
+
+
+    ctx.fillStyle =
+        "rgba(0,82,155,0.20)";
+
+    ctx.fillRect(
+        x,
+        y,
+        ancho,
+        alto
+    );
+
+
+    ctx.strokeStyle =
+        "#00529b";
+
+    ctx.lineWidth =
+        3;
+
+    ctx.strokeRect(
+        x,
+        y,
+        ancho,
+        alto
+    );
+
+}
+
+
+/* =========================================
+   OCR
+========================================= */
+
+async function procesarOCR() {
+
+    const x =
+        Math.min(
+            inicioX,
+            finalX
+        );
+
+    const y =
+        Math.min(
+            inicioY,
+            finalY
+        );
+
+    const ancho =
+        Math.abs(
+            finalX -
+            inicioX
+        );
+
+    const alto =
+        Math.abs(
+            finalY -
+            inicioY
+        );
+
+
+    if (
+        ancho < 15 ||
+        alto < 15
+    ) {
+
+        mostrarEstado(
+            "❌ Selecciona un área más grande.",
+            "error"
+        );
+
+        btnReintentar.style.display =
+            "block";
+
+        return;
+
+    }
+
+
+    mostrarEstado(
+        "🔍 Preparando imagen...",
+        "procesando"
+    );
+
+
+    try {
+
+        const escalaX =
+            imagenOriginal.naturalWidth /
+            canvas.clientWidth;
+
+        const escalaY =
+            imagenOriginal.naturalHeight /
+            canvas.clientHeight;
+
+
+        const origenX =
+            x * escalaX;
+
+        const origenY =
+            y * escalaY;
+
+        const anchoReal =
+            ancho * escalaX;
+
+        const altoReal =
+            alto * escalaY;
+
+
+        const canvasRecorte =
+            document.createElement(
+                "canvas"
+            );
+
+
+        canvasRecorte.width =
+            Math.max(
+                1,
+                Math.round(
+                    anchoReal
+                )
+            );
+
+
+        canvasRecorte.height =
+            Math.max(
+                1,
+                Math.round(
+                    altoReal
+                )
+            );
+
+
+        const contextoRecorte =
+            canvasRecorte.getContext(
+                "2d"
+            );
+
+
+        contextoRecorte.drawImage(
+
+            imagenOriginal,
+
+            origenX,
+            origenY,
+
+            anchoReal,
+            altoReal,
+
+            0,
+            0,
+
+            canvasRecorte.width,
+            canvasRecorte.height
+
+        );
+
+
+        /* =================================
+           AUMENTAR PARA OCR
+        ================================= */
+
+        const escala =
+            3;
+
+        const canvasOCR =
+            document.createElement(
+                "canvas"
+            );
+
+
+        canvasOCR.width =
+            canvasRecorte.width *
+            escala;
+
+
+        canvasOCR.height =
+            canvasRecorte.height *
+            escala;
+
+
+        const contextoOCR =
+            canvasOCR.getContext(
+                "2d"
+            );
+
+
+        contextoOCR.imageSmoothingEnabled =
+            false;
+
+
+        contextoOCR.drawImage(
+
+            canvasRecorte,
+
+            0,
+            0,
+
+            canvasOCR.width,
+            canvasOCR.height
+
+        );
+
+
+        mostrarEstado(
+            "🔍 Reconociendo referencia...",
+            "procesando"
+        );
+
+
+        const resultado =
+            await Tesseract.recognize(
+
+                canvasOCR,
+
+                "eng",
+
+                {
+
+                    logger:
+                        function(info) {
+
+                            if (
+                                info.status ===
+                                "recognizing text"
+                            ) {
+
+                                const porcentaje =
+                                    Math.round(
+                                        info.progress *
+                                        100
+                                    );
+
+                                mostrarEstado(
+
+                                    "🔍 Reconociendo referencia... "
+                                    +
+                                    porcentaje
+                                    +
+                                    "%",
+
+                                    "procesando"
+
+                                );
+
+                            }
+
+                        }
+
+                }
+
+            );
+
+
+        let texto =
+            resultado.data.text;
+
+
+        console.log(
+            "Texto OCR:",
+            texto
+        );
+
+
+        texto =
+            limpiarTextoOCR(
+                texto
+            );
+
+
+        if (
+            !texto ||
+            texto.length < 2
+        ) {
+
+            mostrarEstado(
+
+                "❌ No pude leer la referencia. Inténtalo nuevamente.",
+
+                "error"
+
+            );
+
+            btnReintentar.style.display =
+                "block";
+
+            return;
+
+        }
+
+
+        /* =================================
+           PONER RESULTADO EN REFERENCIA
+        ================================= */
+
+        referencia.value =
+            texto;
+
+
+        referencia.dispatchEvent(
+            new Event(
+                "input",
+                {
+                    bubbles:
+                        true
+                }
+            )
+        );
+
+
+        mostrarEstado(
+
+            "✅ Referencia detectada: "
+            +
+            texto,
+
+            "exito"
+
+        );
+
+
+        btnReintentar.style.display =
+            "block";
+
+    }
+    catch(error) {
+
+        console.error(
+            error
+        );
+
+        mostrarEstado(
+
+            "❌ Error al reconocer la referencia.",
+
+            "error"
+
+        );
+
+        btnReintentar.style.display =
+            "block";
+
+    }
+
+}
+
+
+/* =========================================
+   LIMPIAR OCR
+========================================= */
+
+function limpiarTextoOCR(texto) {
+
+    texto =
+        texto.trim();
+
+
+    texto =
+        texto.replace(
+            /[\r\n]+/g,
+            " "
+        );
+
+
+    texto =
+        texto.replace(
+            /\s+/g,
+            " "
+        );
+
+
+    texto =
+        texto.replace(
+            /^reference\s*:?\s*/i,
+            ""
+        );
+
+
+    texto =
+        texto.replace(
+            /^ref\s*:?\s*/i,
+            ""
+        );
+
+
+    texto =
+        texto.replace(
+            /[^A-Za-z0-9\-_.\/ ]/g,
+            ""
+        );
+
+
+    texto =
+        texto.replace(
+            /\s*-\s*/g,
+            "-"
+        );
+
+
+    texto =
+        texto.replace(
+            /\s*\.\s*/g,
+            "."
+        );
+
+
+    return texto.trim();
+
+}
+
+
+/* =========================================
+   ESTADO
+========================================= */
+
+function mostrarEstado(
+    mensaje,
+    tipo
+) {
+
+    ocrStatus.textContent =
+        mensaje;
+
+
+    if (
+        tipo ===
+        "procesando"
+    ) {
+
+        ocrStatus.className =
+            "ocr-status ocr-procesando";
+
+    }
+    else if (
+        tipo ===
+        "exito"
+    ) {
+
+        ocrStatus.className =
+            "ocr-status ocr-exito";
+
+    }
+    else {
+
+        ocrStatus.className =
+            "ocr-status ocr-error";
+
+    }
+
+}
+
+
+/* =========================================
+   GUARDAR
+========================================= */
+
+btnGuardar.addEventListener(
+    "click",
+    guardarRepuesto
+);
+
+
+function guardarRepuesto() {
+
+    const ref =
+        referencia.value.trim();
+
+    const cant =
+        cantidad.value;
+
+
+    if (!ref) {
+
+        alert(
+            "Por favor ingresa o reconoce la referencia."
+        );
+
+        return;
+
+    }
+
+
+    if (
+        cant === "" ||
+        Number(cant) < 0
+    ) {
+
+        alert(
+            "Por favor ingresa una cantidad válida."
+        );
+
+        return;
+
+    }
+
+
+    const fecha =
+        new Date();
+
+
+    const fechaTexto =
+        fecha.toLocaleDateString(
+            "es-CO"
+        );
+
+
+    const registro = {
+
+        numero:
+            registros.length + 1,
+
+        referencia:
+            ref,
+
+        cantidad:
+            Number(cant),
+
+        zona:
+            zona.value,
+
+        estanteria:
+            estanteria.value,
+
+        nivel:
+            nivel.value,
+
+        ubicacion:
+            ubicacionFinal.textContent,
+
+        fecha:
+            fechaTexto
+
+    };
+
+
+    registros.push(
+        registro
+    );
+
+
+    actualizarTabla();
+
+
+    /* =================================
+       LIMPIAR
+    ================================= */
+
+    referencia.value =
+        "";
+
+    cantidad.value =
+        "";
+
+    foto.value =
+        "";
+
+    preview.src =
+        "";
+
+    imagenOriginal =
+        null;
+
+    selectorContainer.style.display =
+        "none";
+
+    btnSeleccionar.style.display =
+        "none";
+
+    btnReintentar.style.display =
+        "none";
+
+    instrucciones.style.display =
+        "none";
+
+    ocrStatus.style.display =
+        "none";
+
+    limpiarCanvas();
+
+
+    alert(
+        "Repuesto registrado correctamente."
+    );
+
+}
+
+
+/* =========================================
+   TABLA
+========================================= */
+
+function actualizarTabla() {
+
+    tablaRegistros.innerHTML =
+        "";
+
+
+    registros.forEach(
+        function(
+            registro,
+            indice
+        ) {
+
+            const fila =
+                document.createElement(
+                    "tr"
+                );
+
+
+            fila.innerHTML = `
+
+                <td>
+                    ${indice + 1}
+                </td>
+
+                <td>
+                    ${registro.referencia}
+                </td>
+
+                <td>
+                    ${registro.cantidad}
+                </td>
+
+                <td>
+                    ${registro.zona}
+                </td>
+
+                <td>
+                    ${registro.estanteria}
+                </td>
+
+                <td>
+                    ${registro.nivel}
+                </td>
+
+                <td>
+                    ${registro.ubicacion}
+                </td>
+
+                <td>
+                    ${registro.fecha}
+                </td>
+
+            `;
+
+
+            tablaRegistros.appendChild(
+                fila
+            );
+
+        }
+    );
+
+
+    actualizarContador();
+
+}
+
+
+/* =========================================
+   CONTADOR
+========================================= */
+
+function actualizarContador() {
+
+    const cantidadRegistros =
+        registros.length;
+
+
+    if (
+        cantidadRegistros === 1
+    ) {
+
+        contador.textContent =
+            "1 repuesto registrado";
+
+    }
+    else {
+
+        contador.textContent =
+            cantidadRegistros +
+            " repuestos registrados";
+
+    }
+
+}
+
+
+/* =========================================
+   GENERAR EXCEL
+========================================= */
+
+btnExcel.addEventListener(
+    "click",
+    exportarExcel
+);
+
+
+async function exportarExcel() {
+
+    if (
+        registros.length === 0
+    ) {
+
+        alert(
+            "No hay registros para exportar."
+        );
+
+        return;
+
+    }
+
+
+    try {
+
+        /*
+         * Crear datos
+         */
+
+        const datos = [
+
+            [
+                "#",
+                "Referencia",
+                "Cantidad",
+                "Zona",
+                "Estantería",
+                "Nivel",
+                "Ubicación",
+                "Fecha"
+            ]
+
+        ];
+
+
+        registros.forEach(
+            function(registro, indice) {
+
+                datos.push([
+
+                    indice + 1,
+
+                    registro.referencia,
+
+                    registro.cantidad,
+
+                    registro.zona,
+
+                    registro.estanteria,
+
+                    registro.nivel,
+
+                    registro.ubicacion,
+
+                    registro.fecha
+
+                ]);
+
+            }
+        );
+
+
+        /*
+         * Crear hoja
+         */
+
+        const hoja =
+            XLSX.utils.aoa_to_sheet(
+                datos
+            );
+
+
+        /*
+         * Anchos de columnas
+         */
+
+        hoja["!cols"] = [
+
+            {
+                wch: 6
+            },
+
+            {
+                wch: 22
+            },
+
+            {
+                wch: 12
+            },
+
+            {
+                wch: 10
+            },
+
+            {
+                wch: 14
+            },
+
+            {
+                wch: 10
+            },
+
+            {
+                wch: 14
+            },
+
+            {
+                wch: 15
+            }
+
+        ];
+
+
+        /*
+         * Crear libro
+         */
+
+        const libro =
+            XLSX.utils.book_new();
+
+
+        XLSX.utils.book_append_sheet(
+
+            libro,
+
+            hoja,
+
+            "Inventario"
+
+        );
+
+
+        /*
+         * Nombre del archivo
+         */
+
+        const fecha =
+            new Date();
+
+
+        const año =
+            fecha.getFullYear();
+
+
+        const mes =
+            String(
+                fecha.getMonth() + 1
+            ).padStart(
+                2,
+                "0"
+            );
+
+
+        const dia =
+            String(
+                fecha.getDate()
+            ).padStart(
+                2,
+                "0"
+            );
+
+
+        const nombreArchivo =
+            "Inventario_Motor_K_" +
+            año +
+            "-" +
+            mes +
+            "-" +
+            dia +
+            ".xlsx";
+
+
+        /*
+         * Generar archivo
+         */
+
+        const excel =
+            XLSX.write(
+                libro,
+                {
+                    bookType:
+                        "xlsx",
+
+                    type:
+                        "array"
+                }
+            );
+
+
+        const blob =
+            new Blob(
+
+                [excel],
+
+                {
+                    type:
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                }
+
+            );
+
+
+        /* =================================
+           COMPARTIR EN IPHONE
+        ================================= */
+
+        const archivo =
+            new File(
+
+                [blob],
+
+                nombreArchivo,
+
+                {
+                    type:
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                }
+
+            );
+
+
+        /*
+         * Si el navegador permite compartir
+         * archivos, usamos el menú nativo.
+         */
+
+        if (
+            navigator.share &&
+            navigator.canShare &&
+            navigator.canShare({
+                files: [archivo]
+            })
+        ) {
+
+            await navigator.share({
+
+                files: [archivo],
+
+                title:
+                    "Inventario Motor K",
+
+                text:
+                    "Inventario de repuestos Motor K"
+
+            });
+
+        }
+
+        else {
+
+            /*
+             * Descarga normal
+             */
+
+            const url =
+                URL.createObjectURL(
+                    blob
+                );
+
+
+            const enlace =
+                document.createElement(
+                    "a"
+                );
+
+
+            enlace.href =
+                url;
+
+            enlace.download =
+                nombreArchivo;
+
+
+            document.body.appendChild(
+                enlace
+            );
+
+
+            enlace.click();
+
+
+            document.body.removeChild(
+                enlace
+            );
+
+
+            setTimeout(
+                function() {
+
+                    URL.revokeObjectURL(
+                        url
+                    );
+
+                },
+                1000
+            );
+
+        }
+
+
+    }
+    catch(error) {
+
+        console.error(
+            "Error generando Excel:",
+            error
+        );
+
+
+        /*
+         * Si el usuario cancela
+         * compartir en iPhone,
+         * no mostramos error.
+         */
+
+        if (
+            error.name ===
+            "AbortError"
+        ) {
+
+            return;
+
+        }
+
+
+        alert(
+            "No se pudo generar el archivo Excel."
+        );
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
